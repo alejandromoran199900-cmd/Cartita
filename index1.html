@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Princess</title>
+<style>
+  body, html {
+    margin: 0; padding: 0; overflow: hidden; background: #000;
+    height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    font-family: 'Segoe Script', cursive;
+    color: white;
+    text-align: center;
+    user-select: none;
+  }
+  canvas {
+    background: transparent;
+    display: block;
+  }
+  .botoes {
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column; /* botões um abaixo do outro */
+    gap: 15px;
+    justify-content: center;
+    z-index: 10;
+  }
+  .botoes button {
+    background: #ff5ca4;
+    border: none;
+    padding: 12px 24px;
+    font-size: 1rem;
+    color: white;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    box-shadow: 0 0 10px rgba(255, 92, 164, 0.4);
+  }
+  .botoes button:hover {
+    transform: scale(1.1) rotate(-1deg);
+    background: #ff358c;
+    box-shadow: 0 0 20px rgba(255, 53, 140, 0.8);
+  }
+  footer {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 10px;
+    font-size: 0.9rem;
+    background-color: rgba(255, 255, 255, 0.05);
+    z-index: 10;
+  }
+  footer a {
+    color: #ff6ec7;
+    text-decoration: none;
+    font-weight: bold;
+  }
+  .heart-particle {
+    position: fixed;
+    font-size: 10px;
+    color: #ff69b4;
+    pointer-events: none;
+    animation: flutuar 3s linear forwards;
+  }
+  @keyframes flutuar {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-100vh) scale(0.5); opacity: 0; }
+  }
+  /* Carta */
+  #carta {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 320px;
+    max-width: 90vw;
+    max-height: 80vh;
+    transform: translate(-50%, -50%) scale(0);
+    background: #fff7f9;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(255, 30, 80, 0.5);
+    padding: 25px 30px 30px;
+    color: #550022;
+    font-family: 'Georgia', serif;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    overflow-y: auto;
+    user-select: text;
+    transition: transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #carta.aberto {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  #carta h2 {
+    margin-top: 0;
+    font-weight: 900;
+    color: #aa0033;
+  }
+  #carta p {
+    margin-bottom: 1rem;
+  }
+  #carta .close-btn {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    background: #aa0033;
+    color: white;
+    font-weight: bold;
+    font-size: 1.3rem;
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(170, 0, 51, 0.7);
+  }
+  #carta .pasta {
+    width: 100%;
+    margin-bottom: 30px;
+  }
+  #carta .pasta h3 {
+    margin-bottom: 15px;
+    font-weight: 700;
+    font-size: 1.6rem;
+    border-bottom: 2px solid #aa0044;
+    padding-bottom: 6px;
+    color: #880022;
+    text-align: center;
+  }
+  #carta .fotos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  #carta .fotos img {
+    border-radius: 10px;
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    box-shadow: 0 0 8px rgba(170, 0, 51, 0.7);
+  }
+  #carta audio {
+    width: 100%;
+    outline: none;
+    border-radius: 10px;
+  }
+
+  /* Evitar scroll do fundo quando carta aberta no mobile */
+  body.noscroll {
+    overflow: hidden !important;
+    touch-action: none;
+    -webkit-overflow-scrolling: none;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="heartCanvas" width="300" height="300" style="width:300px; height:300px;"></canvas>
+
+<div class="botoes">
+  <button onclick="mostrarHistoria()">ver
+  </button>
+  <button onclick="cairCoracoes()">Te amo!</button>
+</div>
+
+<footer>
+  creado con el ❤️ por Alejo
+</footer>
+
+<div id="carta" role="dialog" aria-modal="true" aria-labelledby="titulo-carta" aria-describedby="conteudo-carta">
+  <button class="close-btn" aria-label="Fechar carta" onclick="fecharCarta()">×</button>
+  <h2 id="titulo-carta">Carta del corazon</h2>
+  <p id="conteudo-carta">
+    Hay tantas cosas bonitas que quisiera decirte en esta carta. Aunque quizá las palabras me sobren para decirte aquello tal vez tampoco sepa cómo empezar, 
+    o que mucho menos sepa cómo decirlo de una manera explícita y sin rodeos porque , verdaderamente tú mereces lo más bonito de este mundo Quiero que sepas que, desde el momento en que entraste en mi vida, 
+    todo ha tomado un sentido diferente al que acostumbraba. Cada momento a tu lado, cada sonrisa, cada mirada tuya, es capaz de hacerme sentir lleno de una felicidad que jamás imaginé sentir mi corazón late de manera diferente cuando pienso en ti, De algún otro modo, me haces sentir completo, de manera natural, como si todo lo que he vivido hasta ahora, estaba destinado al maravilloso hecho de llevarme hacia ti no sé si estas palabras son suficientes para transmitir aquello que guardo dentro pero intento poner un trozo de mi alma en cada una de ellas, porque lo que siento por ti, no es algo que pueda quedarse dentro de mí sin siquiera ser compartido de pronto sea la forma en que haces especial lo cotidiano, o cómo simplemente con tu presencia logres que mi mundo sea más brillante.
+  </p>
+
+  <div class="pasta fotos">
+    <h3>Nuestros recuerdos</h3>
+    <div class="fotos">
+      <img src="fotos/foto1.png" alt="Foto nossa 1" />
+      <img src="fotos/foto2.png" alt="Foto nossa 2" />
+      <img src="fotos/foto3.png" alt="Foto nossa 3" />
+      <img src="fotos/foto4.png" alt="Foto nossa 4" />
+      <img src="fotos/foto5.png" alt="Foto nossa 5" />
+      <img src="fotos/foto6.png" alt="Foto nossa 6" />
+    </div>
+  </div>
+
+  <div class="pasta musica">
+    <h3>Nossa música</h3>
+    <audio controls loop>
+      <source src="musica/musica.mp3" type="audio/mpeg" />
+      Seu navegador não suporta áudio.
+    </audio>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('heartCanvas');
+  const ctx = canvas.getContext('2d');
+  const width = canvas.width;
+  const height = canvas.height;
+
+  const repelRadius = 70;
+  const repelForce = 0.15;
+  const easeBack = 0.1;
+
+  function heartShape(t, scale = 8) {
+    const x = scale * 16 * Math.pow(Math.sin(t), 3);
+    const y = -scale * (13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+    return {x, y};
+  }
+
+  class Particle {
+    constructor(t) {
+      this.tBase = t;
+      this.offset = Math.random() * 1000;
+      this.sizeBase = 1 + Math.random() * 2;
+      this.pos = {x:0, y:0};
+      this.basePos = {x:0, y:0};
+      this.vel = {x:0, y:0};
+      this.pulse = 0;
+      this.updateBasePosition(0);
+      this.pos.x = this.basePos.x;
+      this.pos.y = this.basePos.y;
+    }
+
+    updateBasePosition(time) {
+      this.pulse = 1 + 0.3 * Math.sin(time * 3 + this.offset);
+      const noiseT = this.tBase + 0.2 * Math.sin(time * 2 + this.offset * 2);
+      const p = heartShape(noiseT);
+      this.basePos.x = width/2 + p.x * this.pulse;
+      this.basePos.y = height/2 + p.y * this.pulse;
+    }
+
+    update(time, mouse) {
+      this.updateBasePosition(time);
+
+      if (mouse) {
+        const dx = this.pos.x - mouse.x;
+        const dy = this.pos.y - mouse.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if(dist < repelRadius) {
+          const force = (repelRadius - dist) / repelRadius * repelForce;
+          const angle = Math.atan2(dy, dx);
+          this.vel.x += Math.cos(angle) * force;
+          this.vel.y += Math.sin(angle) * force;
+        }
+      }
+
+      this.vel.x *= 0.8;
+      this.vel.y *= 0.8;
+
+      this.pos.x += this.vel.x;
+      this.pos.y += this.vel.y;
+
+      const dxBase = this.basePos.x - this.pos.x;
+      const dyBase = this.basePos.y - this.pos.y;
+      this.pos.x += dxBase * easeBack;
+      this.pos.y += dyBase * easeBack;
+    }
+
+    draw(ctx) {
+      const gradient = ctx.createRadialGradient(this.pos.x, this.pos.y, 0, this.pos.x, this.pos.y, this.sizeBase * 4);
+      gradient.addColorStop(0, 'rgba(255, 30, 30, 0.9)');
+      gradient.addColorStop(0.5, 'rgba(150, 0, 0, 0.7)');
+      gradient.addColorStop(1, 'rgba(0,0,0,0)');
+
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.shadowColor = 'rgba(255, 0, 0, 0.9)';
+      ctx.shadowBlur = 10;
+      ctx.arc(this.pos.x, this.pos.y, this.sizeBase, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const particles = [];
+  const particleCount = 150;
+
+  for(let i=0; i < particleCount; i++) {
+    const t = Math.random() * Math.PI * 2;
+    particles.push(new Particle(t));
+  }
+
+  let mouse = null;
+  let isMouseDown = false;
+
+  canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    mouse = {x: e.clientX - rect.left, y: e.clientY - rect.top};
+  });
+  canvas.addEventListener('touchmove', e => {
+    const rect = canvas.getBoundingClientRect();
+    if(e.touches.length > 0) {
+      mouse = {x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top};
+    }
+  }, { passive: false });
+  canvas.addEventListener('mouseleave', e => {
+    mouse = null;
+  });
+  canvas.addEventListener('touchend', e => {
+    mouse = null;
+  });
+  canvas.addEventListener('mousedown', e => {
+    isMouseDown = true;
+  });
+  canvas.addEventListener('mouseup', e => {
+    isMouseDown = false;
+  });
+
+  function animate(time=0) {
+    ctx.clearRect(0, 0, width, height);
+
+    particles.forEach(p => {
+      p.update(time / 1000, mouse);
+      p.draw(ctx);
+    });
+
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  function mostrarHistoria() {
+    const carta = document.getElementById('carta');
+    carta.classList.add('aberto');
+    document.body.classList.add('noscroll');
+  }
+
+  function fecharCarta() {
+    const carta = document.getElementById('carta');
+    carta.classList.remove('aberto');
+    document.body.classList.remove('noscroll');
+  }
+
+  function tocarMusica() {
+    const audio = new Audio("musica/musica.mp3");
+    audio.loop = true;
+    audio.play();
+  }
+
+  function cairCoracoes() {
+    for (let i = 0; i < 80; i++) {
+      setTimeout(() => criarParticula(), i * 30);
+    }
+  }
+
+  function criarParticula() {
+    const part = document.createElement("div");
+    part.className = "heart-particle";
+    part.innerHTML = "❤️";
+    part.style.left = Math.random() * 100 + "vw";
+    part.style.top = window.innerHeight + "px";
+    part.style.fontSize = (Math.random() * 10 + 10) + "px";
+    document.body.appendChild(part);
+    setTimeout(() => part.remove(), 3000);
+  }
+
+  window.mostrarHistoria = mostrarHistoria;
+  window.fecharCarta = fecharCarta;
+  window.tocarMusica = tocarMusica;
+  window.cairCoracoes = cairCoracoes;
+
+})();
+</script>
+
+</body>
+</html>
